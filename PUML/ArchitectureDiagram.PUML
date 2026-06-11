@@ -1,0 +1,73 @@
+@startuml LaundriFlow Architecture
+skinparam packageStyle rect
+skinparam componentStyle uml2
+
+package "Client Browser (Presentation Layer)" {
+    folder "UI Views & Styles" {
+        [HTML / DOM Layouts] as DOM
+        [Tailwind CSS & Animations] as Styles
+        [Interactive JavaScript] as JS
+    }
+}
+
+package "PHP Web Server (Application Logic Layer)" {
+    folder "Global Core config" {
+        [config.php (Session & Helpers)] as Config
+        [PHP File Upload Engine] as UploadEngine
+    }
+    
+    folder "Customer Portal Controller Pages" {
+        [index.php / catalog.php] as CustIndex
+        [cart.php / checkout.php] as CustCheckout
+        [track.php (Uploader & Review Form)] as CustTrack
+    }
+    
+    folder "Admin Portal Controller Pages" {
+        [login.php / logout.php] as AdminAuth
+        [dashboard.php (SVG Telemetry)] as AdminDash
+        [orders.php (Real Weight & Verify)] as AdminOrders
+        [services.php / reviews.php] as AdminManage
+    }
+    
+    folder "Media Directory" {
+        [uploads/ (Uploaded Bank Receipts)] as UploadsFolder
+    }
+}
+
+package "MySQL Database (Data Storage Layer)" {
+    database "laundry_db" {
+        [services table] as TBServices
+        [orders table] as TBOrders
+        [order_items table] as TBOrderItems
+        [reviews table] as TBReviews
+    }
+}
+
+' Hubungan Antar Komponen
+DOM ..> Styles : styled by
+DOM ..> JS : logic behavior
+
+JS --> CustIndex : requests
+JS --> CustCheckout : posts
+JS --> CustTrack : tracks
+
+CustIndex --> Config : requires
+CustCheckout --> Config : requires
+CustTrack --> Config : requires
+AdminAuth --> Config : requires
+AdminDash --> Config : requires
+AdminOrders --> Config : requires
+AdminManage --> Config : requires
+
+CustCheckout --> UploadEngine : triggers file upload
+CustTrack --> UploadEngine : triggers file upload
+UploadEngine --> UploadsFolder : writes files
+AdminOrders ..> UploadsFolder : reads bank receipts
+
+Config --> laundry_db : connects via PDO
+
+laundry_db --> TBServices
+laundry_db --> TBOrders
+laundry_db --> TBOrderItems
+laundry_db --> TBReviews
+@enduml

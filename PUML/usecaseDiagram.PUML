@@ -1,0 +1,50 @@
+@startuml LaundriFlow Use Case
+left to right direction
+skinparam packageStyle rect
+skinparam ActorBackgroundColor #0ea5e9
+skinparam ActorBorderColor #0369a1
+skinparam UsecaseBackgroundColor #f0f9ff
+skinparam UsecaseBorderColor #0ea5e9
+
+actor "Pelanggan (Customer)" as Customer
+actor "Admin (Superuser)" as Admin
+
+rectangle "Sistem Pemesanan Laundry CleanWave" {
+    ' Use Cases Pelanggan
+    usecase "Cari & Pilih Layanan (Katalog)" as UC_Catalog
+    usecase "Kelola Item & Jumlah Keranjang (Cart)" as UC_Cart
+    usecase "Checkout Pesanan" as UC_Checkout
+    usecase "Lacak Status Progres Cucian (Lacak)" as UC_Track
+    usecase "Unggah Bukti Transfer Bank (Upload)" as UC_Upload
+    usecase "Kirim Ulasan Rating Bintang & Catatan" as UC_Review
+    
+    ' Use Cases Admin
+    usecase "Login / Logout" as UC_Login
+    usecase "Pantau Metrik Dasbor & Live Telemetri Beban" as UC_Dashboard
+    usecase "Kelola Menu Layanan Laundry (CRUD)" as UC_CRUD
+    usecase "Konfirmasi & Update Berat Timbangan Riil" as UC_Weight
+    usecase "Verifikasi Bukti Transfer Bank Pelanggan" as UC_Verify
+    usecase "Perbarui Status Cucian (Dicuci, Dijemur, dll)" as UC_Status
+    usecase "Hapus Transaksi Pesanan Secara Permanen (Cascade)" as UC_Delete
+    usecase "Pantau Feedback & Ulasan Masuk" as UC_ReviewsFeed
+}
+
+' Hubungan Aktor Pelanggan
+Customer -- UC_Login
+Customer -- UC_Catalog
+Customer -- UC_Cart
+Customer -- UC_Checkout
+Customer -- UC_Track
+Customer -- UC_Upload
+Customer -- UC_Review
+
+' Hubungan Aktor Admin
+Admin -- UC_Login
+Admin -- UC_Dashboard
+Admin -- UC_CRUD
+Admin -- UC_Weight
+Admin -- UC_Verify
+Admin -- UC_Status
+Admin -- UC_Delete
+Admin -- UC_ReviewsFeed
+@enduml

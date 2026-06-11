@@ -1,0 +1,62 @@
+@startuml LaundriFlow Sequence Diagram
+autonumber
+actor Pelanggan
+boundary "catalog.php / checkout.php" as CheckoutUI
+boundary "track.php (Tracker UI)" as TrackUI
+control "config.php (PDO Connection)" as Engine
+database "laundry_db (MySQL)" as DB
+boundary "admin/orders.php (Admin UI)" as AdminUI
+actor Admin
+
+== 1. Proses Pemesanan Oleh Pelanggan ==
+Pelanggan -> CheckoutUI : Pilih Layanan & Input Detail Checkout
+CheckoutUI -> Engine : Kirim Form POST (Name, WA, Parfum, Speed)
+Engine -> DB : INSERT INTO orders & order_items (Estimasi Awal)
+DB --> Engine : Return Success (Generated LND-ID)
+Engine --> CheckoutUI : Redirect ke track.php?search=LND-ID
+CheckoutUI --> Pelanggan : Tampilkan Status Antrean & Tagihan Estimasi
+
+== 2. Proses Penimbangan & Rekalkulasi Oleh Admin ==
+Admin -> AdminUI : Buka Detail Kelola Pesanan (LND-ID)
+AdminUI -> Engine : Query rincian pesanan & item
+Engine -> DB : SELECT * FROM orders & order_items
+DB --> Engine : Data Rincian Pesanan
+Engine --> AdminUI : Tampilkan Form Berat Riil Item
+Admin -> AdminUI : Input Berat Timbangan Riil & Update Status "Sedang Dicuci"
+AdminUI -> Engine : Kirim Form POST (Real Qty, Status)
+Engine -> DB : UPDATE orders & order_items (Auto Recalculate real_total)
+DB --> Engine : Update Success
+Engine --> AdminUI : Return Success
+
+== 3. Proses Pembayaran & Verifikasi Bukti ==
+Pelanggan -> TrackUI : Muat Ulang Halaman Pelacakan Pesanan
+TrackUI -> Engine : Query data pesanan terupdate
+Engine -> DB : SELECT * WHERE id = LND-ID
+DB --> Engine : Data Terupdate (Berat & Harga Riil)
+Engine --> TrackUI : Tampilkan Rincian Tagihan Riil Baru
+Pelanggan -> TrackUI : Upload Foto Bukti Pembayaran (Receipt)
+TrackUI -> Engine : Simpan File di uploads/ & Update DB
+Engine -> DB : UPDATE orders SET payment_receipt = file_name
+DB --> Engine : Update Success
+Engine --> TrackUI : Tampilkan Pesan "Menunggu Verifikasi Admin"
+
+Admin -> AdminUI : Refresh Detail Kelola Pesanan (LND-ID)
+AdminUI -> Engine : Query Bukti Transfer
+Engine -> DB : SELECT payment_receipt FROM orders
+DB --> Engine : File Name Bukti Transfer
+Engine --> AdminUI : Tampilkan Foto Bukti dengan Animasi Laser Scanner
+Admin -> AdminUI : Set Persetujuan Pembayaran = Approved & Status = Selesai
+AdminUI -> Engine : Kirim Form POST (PaymentApproved)
+Engine -> DB : UPDATE orders SET payment_status = approved, status = Selesai
+DB --> Engine : Update Success
+Engine --> AdminUI : Return Success
+
+== 4. Pengiriman Ulasan Kepuasan ==
+Pelanggan -> TrackUI : Lacak Pesanan (Terbaca Selesai)
+TrackUI --> Pelanggan : Tampilkan Form Rating Bintang & Ulasan
+Pelanggan -> TrackUI : Submit Bintang (1-5) & Masukan Teks
+TrackUI -> Engine : Kirim Form POST (Submit Review)
+Engine -> DB : INSERT INTO reviews (order_id, rating, review_text)
+DB --> Engine : Insert Success
+Engine --> TrackUI : Tampilkan "Terima kasih atas Ulasan Anda!"
+@enduml

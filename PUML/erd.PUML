@@ -1,0 +1,58 @@
+@startuml LaundriFlow ERD
+hide circle
+skinparam EntityBackgroundColor #f0f9ff
+skinparam EntityBorderColor #0ea5e9
+skinparam ArrowColor #0ea5e9
+
+entity "services (Layanan)" as services {
+  * id : int [PK]
+  --
+  * name : varchar(100)
+  * category : enum('kiloan', 'satuan')
+  * price : decimal(10,2)
+  * unit : varchar(10)
+  description : text
+  image_url : varchar(255)
+  created_at : timestamp
+}
+
+entity "orders (Transaksi Pesanan)" as orders {
+  * id : varchar(12) [PK] -- LND-XXXXX
+  --
+  * customer_name : varchar(100)
+  * customer_whatsapp : varchar(20)
+  perfume : varchar(50)
+  * speed : enum('regular', 'express')
+  * estimated_total : decimal(10,2)
+  real_weight : decimal(10,2)
+  real_total : decimal(10,2)
+  payment_receipt : varchar(255)
+  * payment_status : enum('pending', 'approved', 'rejected')
+  * status : enum('Antrean', 'Sedang Dicuci', 'Dijemur', 'Selesai & Siap Diambil', 'Sudah Diambil')
+  created_at : timestamp
+  updated_at : timestamp
+}
+
+entity "order_items (Item Pesanan)" as order_items {
+  * id : int [PK]
+  --
+  * order_id : varchar(12) [FK]
+  * service_id : int [FK]
+  * qty : decimal(10,2)
+  * price_at_order : decimal(10,2)
+}
+
+entity "reviews (Ulasan Kepuasan)" as reviews {
+  * id : int [PK]
+  --
+  * order_id : varchar(12) [FK] -- UNIQUE
+  * rating : int (1-5)
+  review_text : text
+  created_at : timestamp
+}
+
+' Relasi Antar Tabel (ON DELETE CASCADE)
+orders ||--o{ order_items : "memiliki"
+services ||--o{ order_items : "dipesan"
+orders ||-left-|| reviews : "diulas oleh"
+@enduml

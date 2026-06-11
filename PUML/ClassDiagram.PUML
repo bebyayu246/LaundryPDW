@@ -1,0 +1,71 @@
+@startuml LaundriFlow Class Diagram
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor #f0f9ff
+    BorderColor #0ea5e9
+    ArrowColor #0284c7
+}
+
+class DatabaseConnection {
+    +PDO pdo
+    +connect() : PDO
+}
+
+class config_php {
+    +const EXPRESS_MARKUP_PERCENT = 50
+    +const PERFUME_OPTIONS = ['Standard' => 0, 'Lavender' => 2000, 'Sakura' => 2000, 'Vanilla' => 2000]
+    --
+    +format_rupiah(float amount) : string
+    +sanitize(string input) : string
+    +generate_order_id() : string
+    +is_admin_logged_in() : bool
+    +require_admin_login()
+    +set_flash_message(string type, string msg)
+    +get_flash_message() : array
+}
+
+class CustomerPortalPages {
+    .. index.php ..
+    +searchOrder(string search) : array
+    .. catalog.php ..
+    +displayServices()
+    +addToCart(int service_id, float qty)
+    .. cart.php ..
+    +updateCartQty(int service_id, float qty)
+    +deleteFromCart(int service_id)
+    .. checkout.php ..
+    +calculateEstimates() : float
+    +submitOrder(array post_data, file receipt) : string
+    .. track.php ..
+    +displayProgressStepper(string order_id)
+    +uploadBankReceipt(file receipt, string order_id)
+    +submitReview(int rating, string review_text)
+}
+
+class AdminPortalPages {
+    .. login.php / logout.php ..
+    +authenticateAdmin(string user, string pass) : bool
+    +destroyAdminSession()
+    .. dashboard.php ..
+    +displayShopCapacityTelemetry() : int
+    +displayExpressPriorityQueue()
+    +calculateNetEarnings() : float
+    .. orders.php ..
+    +confirmRealWeight(int item_id, float real_qty)
+    +verifyPaymentReceipt(string order_id, string payment_status)
+    +updateLaundryStatus(string order_id, string status)
+    +deleteOrderPermanently(string order_id)
+    .. services.php ..
+    +createService(string name, string cat, float price, string unit, string desc)
+    +updateService(int id, string name, string cat, float price, string unit, string desc)
+    +deleteService(int id)
+    .. reviews.php ..
+    +displaySatisfactionAverages() : float
+    +displayRatingDistribution() : array
+}
+
+' Hubungan Antar Komponen
+CustomerPortalPages ..> config_php : include
+AdminPortalPages ..> config_php : include
+config_php --> DatabaseConnection : uses PDO
+@enduml

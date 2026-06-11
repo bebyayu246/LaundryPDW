@@ -1,0 +1,56 @@
+@startuml LaundriFlow Activity Diagram
+skinparam swimlaneBorderColor #0ea5e9
+skinparam swimlaneWidth same
+skinparam ActivityBackgroundColor #f0f9ff
+skinparam ActivityBorderColor #0ea5e9
+skinparam StartColor #10b981
+skinparam EndColor #ef4444
+
+|Pelanggan|
+start
+:Pilih Layanan Kiloan/Satuan di Katalog;
+:Masukkan Item ke Keranjang Cucian;
+:Checkout Pesanan (Pilih Parfum & Kecepatan);
+if (Ingin Bayar Langsung?) then (ya)
+    :Upload Bukti Transfer Bank (Estimasi Awal);
+else (tidak)
+    :Pilih Bayar Nanti (Setelah Timbang Toko);
+endif
+:Kirim Pesanan;
+
+|Sistem|
+:Simpan Pesanan Baru ke Database\n(Status = "Antrean", Payment = "pending");
+:Generate Kode Nota Unik (LND-XXXXX);
+
+|Admin|
+:Buka Panel Admin & Dashboard;
+:Terima Pakaian Fisik Pelanggan;
+:Timbang Cucian secara Fisik;
+:Input Timbangan / Jumlah Riil di Halaman Kelola;
+
+|Sistem|
+:Kalkulasi Ulang Harga Final (Tagihan Riil)\nsecara Otomatis berdasarkan Berat Fisik;
+
+|Pelanggan|
+:Buka Halaman Lacak Cucian;
+:Lihat Rincian Timbangan & Total Tagihan Riil;
+if (Belum Upload Bukti Transfer?) then (ya)
+    :Transfer Uang ke Rekening Bank Toko;
+    :Upload Foto Bukti Pembayaran Final;
+else (tidak)
+endif
+
+|Admin|
+:Periksa Bukti Transfer Pelanggan (Visual Laser Scan);
+:Verifikasi & Ubah Status Pembayaran ke "Approved";
+:Proses Pengerjaan Laundry\n(Ubah Status: Sedang Dicuci -> Dijemur -> Selesai);
+
+|Pelanggan|
+:Lacak Status Cucian (Terbaca "Selesai & Siap Diambil");
+:Ambil Pakaian Bersih & Wangi di Gerai;
+:Isi Form Ulasan Kepuasan & Rating Bintang;
+
+|Sistem|
+:Simpan & Tampilkan Ulasan Bintang Lima\ndi Halaman Utama Website;
+stop
+@enduml
